@@ -45,7 +45,6 @@ USER_TAG_NAME_MAX_LENGTH = USER_TAG_PREFIX + "nmos-testing-a-sixty-four-byte-lon
 assert len(USER_TAG_NAME_MAX_LENGTH.encode("utf-8")) == 64
 USER_TAG_FIVE_NAMES = [USER_TAG_NAME_MAX_LENGTH[:-1] + str(i) for i in range(5)]
 assert all(len(name.encode("utf-8")) == 64 for name in USER_TAG_FIVE_NAMES)
-USER_TAG_NAME_FIVE_VALUES = USER_TAG_PREFIX + "nmos-testing-five-values"
 # Distinct 64-byte values, each beginning with a different 3-byte fullwidth digit
 USER_TAG_FIVE_VALUES = [chr(ord("０") + i) + STRING_MAX_LENGTH_VALUE[1:] for i in range(5)]
 assert all(len(value.encode("utf-8")) == 64 for value in USER_TAG_FIVE_VALUES)
@@ -314,8 +313,7 @@ class IS1301Test(GenericTest):
                     test, resource_type, annotation_url, node_url,
                     {annotation_property: None},
                     {},
-                    self.reset_link(),
-                    requirement)
+                    self.reset_link())
                 if after_reset.get(annotation_property) is None:
                     raise NMOSTestException(test.FAIL(
                         f"After reset, {annotation_property} must be a string, not null",
@@ -332,8 +330,7 @@ class IS1301Test(GenericTest):
                     test, resource_type, annotation_url, node_url,
                     {annotation_property: None},
                     {annotation_property: after_reset.get(annotation_property)},
-                    self.reset_link(),
-                    requirement)
+                    self.reset_link())
             except NMOSTestException as e:
                 if e.args[0].state == TestStates.FAIL:
                     raise
@@ -457,7 +454,7 @@ class IS1301Test(GenericTest):
         expected_type = f"{ANNOTATION_SERVICE_TYPE_PREFIX}/{self.apis[ANNOTATION_API_KEY]['version']}"
         matches = [s for s in services if isinstance(s, dict) and s.get("type") == expected_type]
         if not matches:
-            raise NMOSTestException(test.WARNING(
+            raise NMOSTestException(test.FAIL(
                 f"Node self services array does not advertise {expected_type}",
                 link=self.discovery_link()))
 
@@ -532,8 +529,8 @@ class IS1301Test(GenericTest):
         return self.do_tags_sequence(test, "self", USER_TAG_FIVE_NAMES, "MUST")
 
     def test_06(self, test):
-        """Node self tags: write 1 user-namespace tag with 5 values of 64 bytes (SHOULD)"""
-        return self.do_tags_sequence(test, "self", [USER_TAG_NAME_FIVE_VALUES], "SHOULD", USER_TAG_FIVE_VALUES)
+        """Node self tags: write 5 user-namespace tags, each with 5 values of 64 bytes (SHOULD)"""
+        return self.do_tags_sequence(test, "self", USER_TAG_FIVE_NAMES, "SHOULD", USER_TAG_FIVE_VALUES)
 
     def test_07(self, test):
         """Node self tags: named tag reset, write, reset again (MUST)"""
@@ -556,8 +553,8 @@ class IS1301Test(GenericTest):
         return self.do_tags_sequence(test, "devices", USER_TAG_FIVE_NAMES, "MUST")
 
     def test_12(self, test):
-        """Device tags: write 1 user-namespace tag with 5 values of 64 bytes (SHOULD)"""
-        return self.do_tags_sequence(test, "devices", [USER_TAG_NAME_FIVE_VALUES], "SHOULD", USER_TAG_FIVE_VALUES)
+        """Device tags: write 5 user-namespace tags, each with 5 values of 64 bytes (SHOULD)"""
+        return self.do_tags_sequence(test, "devices", USER_TAG_FIVE_NAMES, "SHOULD", USER_TAG_FIVE_VALUES)
 
     def test_13(self, test):
         """Device tags: named tag reset, write, reset again (MUST)"""
@@ -580,8 +577,8 @@ class IS1301Test(GenericTest):
         return self.do_tags_sequence(test, "sources", USER_TAG_FIVE_NAMES, "MUST")
 
     def test_18(self, test):
-        """Source tags: write 1 user-namespace tag with 5 values of 64 bytes (SHOULD)"""
-        return self.do_tags_sequence(test, "sources", [USER_TAG_NAME_FIVE_VALUES], "SHOULD", USER_TAG_FIVE_VALUES)
+        """Source tags: write 5 user-namespace tags, each with 5 values of 64 bytes (SHOULD)"""
+        return self.do_tags_sequence(test, "sources", USER_TAG_FIVE_NAMES, "SHOULD", USER_TAG_FIVE_VALUES)
 
     def test_19(self, test):
         """Source tags: named tag reset, write, reset again (MUST)"""
@@ -604,8 +601,8 @@ class IS1301Test(GenericTest):
         return self.do_tags_sequence(test, "flows", USER_TAG_FIVE_NAMES, "MUST")
 
     def test_24(self, test):
-        """Flow tags: write 1 user-namespace tag with 5 values of 64 bytes (SHOULD)"""
-        return self.do_tags_sequence(test, "flows", [USER_TAG_NAME_FIVE_VALUES], "SHOULD", USER_TAG_FIVE_VALUES)
+        """Flow tags: write 5 user-namespace tags, each with 5 values of 64 bytes (SHOULD)"""
+        return self.do_tags_sequence(test, "flows", USER_TAG_FIVE_NAMES, "SHOULD", USER_TAG_FIVE_VALUES)
 
     def test_25(self, test):
         """Flow tags: named tag reset, write, reset again (MUST)"""
@@ -628,8 +625,8 @@ class IS1301Test(GenericTest):
         return self.do_tags_sequence(test, "senders", USER_TAG_FIVE_NAMES, "MUST")
 
     def test_30(self, test):
-        """Sender tags: write 1 user-namespace tag with 5 values of 64 bytes (SHOULD)"""
-        return self.do_tags_sequence(test, "senders", [USER_TAG_NAME_FIVE_VALUES], "SHOULD", USER_TAG_FIVE_VALUES)
+        """Sender tags: write 5 user-namespace tags, each with 5 values of 64 bytes (SHOULD)"""
+        return self.do_tags_sequence(test, "senders", USER_TAG_FIVE_NAMES, "SHOULD", USER_TAG_FIVE_VALUES)
 
     def test_31(self, test):
         """Sender tags: named tag reset, write, reset again (MUST)"""
@@ -652,8 +649,8 @@ class IS1301Test(GenericTest):
         return self.do_tags_sequence(test, "receivers", USER_TAG_FIVE_NAMES, "MUST")
 
     def test_36(self, test):
-        """Receiver tags: write 1 user-namespace tag with 5 values of 64 bytes (SHOULD)"""
-        return self.do_tags_sequence(test, "receivers", [USER_TAG_NAME_FIVE_VALUES], "SHOULD", USER_TAG_FIVE_VALUES)
+        """Receiver tags: write 5 user-namespace tags, each with 5 values of 64 bytes (SHOULD)"""
+        return self.do_tags_sequence(test, "receivers", USER_TAG_FIVE_NAMES, "SHOULD", USER_TAG_FIVE_VALUES)
 
     def test_37(self, test):
         """Receiver tags: named tag reset, write, reset again (MUST)"""
@@ -689,6 +686,11 @@ class IS1301Test(GenericTest):
                         raise NMOSTestException(test.FAIL(f"PATCH {annotation_url} failed: {response}"))
                     # Rejecting an update of a read-only tag is optional. When the API does reject it,
                     # the response is 500 and the tag is left unchanged.
+                    if response.status_code >= 400 and response.status_code != 500:
+                        raise NMOSTestException(test.FAIL(
+                            f"PATCH of read-only tag {name!r} on {resource_type} returned HTTP "
+                            f"{response.status_code}. A rejected update must return 500.",
+                            link=self.read_only_link()))
                     if response.status_code != 500:
                         after = self.get_json(test, annotation_url, ANNOTATION_API_KEY)
                         time.sleep(CONFIG.API_PROCESSING_TIMEOUT)
